@@ -179,9 +179,10 @@ class PanicConfig(_Strict):
     # Ver src/detection/panic.py.
     detectar_de_costas: bool = True
     # Quão acima da cabeça as duas mãos precisam estar (fração da largura dos
-    # ombros) para contar como rendição — separa "mão no cabelo" de braço
-    # erguido. 0.25: 0.5 bloqueava gesto real modesto. Ver src/detection/panic.py.
-    maos_acima_margem: float = Field(default=0.25, ge=0.0, le=2.0)
+    # ombros). DEFAULT 0 (desligado): qualquer valor > 0 depende da câmera e
+    # bloqueou o gesto real num fisheye (28/nov). Liga-se medido, por câmera.
+    # Ver src/detection/panic.py.
+    maos_acima_margem: float = Field(default=0.0, ge=0.0, le=2.0)
 
 
 class WeaponConfig(_Strict):

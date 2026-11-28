@@ -91,11 +91,13 @@ def test_cooldown_nao_redispara_em_seguida():
     assert len(evs) == 1  # dispara 1 vez, não a cada frame
 
 
-def test_mao_no_cabelo_nao_dispara():
-    """Bug de campo (04/nov): coçar a cabeça / arrumar o cabelo disparava
-    pânico. As duas mãos sobem ATÉ a cabeça (na altura do rosto, acima do
-    nariz), mas não estão ERGUIDAS. Isso não é rendição e não pode disparar."""
-    det = PanicDetector(_cfg())
+def test_mao_no_cabelo_nao_dispara_com_margem_ligada():
+    """A margem (OFF por padrão, LIGADA aqui com um valor medido) separa mão no
+    cabelo de braço erguido. Com a margem ligada, as duas mãos na altura da
+    cabeça — coçar/arrumar o cabelo — não disparam. Default é 0 porque qualquer
+    valor depende da câmera; este teste prova que o mecanismo funciona quando
+    calibrado."""
+    det = PanicDetector(_cfg(maos_acima_margem=0.5))
     kp = np.zeros((17, 3), np.float32)
     kp[KP["nose"]] = [100, 100, 0.9]
     kp[KP["left_shoulder"]] = [75, 135, 0.9]   # largura 50
@@ -115,15 +117,16 @@ def test_mao_no_cabelo_nao_dispara():
 
 def test_gesto_modesto_de_frente_dispara():
     """Rendição real, mas MODESTA: mãos pra cima com o cotovelo dobrado, punhos
-    só um pouco acima da cabeça — o caso comum do caixa. Com margem 0.5 isso
-    NÃO disparava (regressão de campo 09/nov); com 0.25 dispara."""
-    det = PanicDetector(_cfg())
+    só um pouco acima da cabeça — o caso comum do caixa. No padrão (margem 0)
+    dispara. A margem ligada chegou a bloquear este gesto na câmera real do
+    cliente (28/nov) — por isso o padrão prioriza detectar."""
+    det = PanicDetector(_cfg())  # margem 0 por padrão
     kp = np.zeros((17, 3), np.float32)
     kp[KP["nose"]] = [100, 100, 0.9]
     kp[KP["left_shoulder"]] = [75, 135, 0.9]
     kp[KP["right_shoulder"]] = [125, 135, 0.9]
-    kp[KP["left_wrist"]] = [80, 78, 0.9]    # 22px acima do nariz (limite y=87.5)
-    kp[KP["right_wrist"]] = [120, 78, 0.9]
+    kp[KP["left_wrist"]] = [80, 88, 0.9]    # só 12px acima do nariz — modesto
+    kp[KP["right_wrist"]] = [120, 88, 0.9]
     p = PersonDetection(bbox=BBox(70, 30, 130, 320), conf=0.9, track_id=1)
     evs = []
     t = 0.0

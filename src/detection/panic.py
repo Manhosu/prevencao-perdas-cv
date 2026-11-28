@@ -54,14 +54,18 @@ class PanicConfig:
     # cabeça / arrumar o cabelo disparava pânico, porque a mão no cabelo fica
     # na altura do rosto — acima do nariz, mas NÃO erguida. A margem separa
     # "mão no cabelo" (punho na altura da cabeça) de "braços erguidos" (punho
-    # bem acima). 0 reproduz o comportamento antigo (só passar da cabeça).
+    # bem acima). 0 = comportamento original (só passar da cabeça), que detecta
+    # todo gesto.
     #
-    # 0.25 (não 0.5): com 0.5 um gesto REAL modesto — mãos pra cima com o
-    # cotovelo dobrado, punhos pouco acima da cabeça, o caso comum do caixa —
-    # não cruzava a margem e NÃO disparava (relato de campo 09/nov: câmera na
-    # altura, antes pegava, parou). 0.25 ainda barra a mão parada no cabelo
-    # mas deixa o gesto real passar. O valor fino se mede com vídeo da câmera.
-    maos_acima_margem: float = 0.25
+    # DEFAULT 0 (desligado): esta margem foi criada pra matar o falso do cabelo,
+    # mas qualquer valor > 0 depende da geometria da câmera, e num fisheye de
+    # teto ela bloqueou o GESTO REAL (relato de campo 28/nov: "antes disparava
+    # todo gesto, depois da correção parou, 0"). Não existe valor global certo:
+    # 0.5 e 0.25 passaram no teste sintético e falharam na câmera real. Enquanto
+    # não houver vídeo da câmera pra medir o valor certo, o padrão prioriza
+    # DETECTAR (margem 0) — perder o gesto de assalto é pior que o falso do
+    # cabelo. Liga-se com um número medido, por câmera, não no escuro.
+    maos_acima_margem: float = 0.0
 
 
 @dataclass
